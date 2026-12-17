@@ -93,14 +93,17 @@ export default function Home() {
               <li className="flex items-start gap-3">
                 <Clock className="mt-0.5 size-5 text-[#ef9951]" />
                 <div>
-                  <p>Lunes a Jueves: 8:00 - 01:00</p>
-                  <p>Viernes y Sábados: 9:00 - 03:00</p>
-                  <p>Domingos: 9:00 - 01:00</p>
+                  <p>Lunes a Jueves: 8:00 - 24:00</p>
+                  <p>Viernes: 8:00 - 02:00</p>
+                  <p>Sábados: 9:00 - 02:00</p>
+                  <p>Domingos: 9:00 - 24:00</p>
                 </div>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="size-5 text-[#ef9951]" />
-                <p>983 624 716</p>
+                <a href="tel:+34983624716" className="hover:underline">
+                  983 624 716
+                </a>
               </li>
               <li className="flex items-center gap-3">
                 <InstagramIcon className="size-5 text-[#ef9951]" />

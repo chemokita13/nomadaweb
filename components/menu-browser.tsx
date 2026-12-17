@@ -4,11 +4,19 @@ import { useState } from "react";
 import Image from "next/image";
 import {
   ArrowLeft,
+  Bean,
+  CircleDot,
+  Droplets,
   Egg,
   Fish,
+  FlaskConical,
   Info,
+  Leaf,
   Milk,
   Nut,
+  Shell,
+  Shrimp,
+  Sprout,
   Wheat,
   ImageIcon,
 } from "lucide-react";
@@ -22,21 +30,48 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
+// BORRADOR de alérgenos: pendiente de validar con cocina (ver lib/menu-data.ts).
 const allergenIcons: Record<Allergen, React.ReactNode> = {
   gluten: <Wheat className="size-4" aria-label="Gluten" />,
-  lacteos: <Milk className="size-4" aria-label="Lácteos" />,
+  crustaceos: <Shrimp className="size-4" aria-label="Crustáceos" />,
   huevo: <Egg className="size-4" aria-label="Huevo" />,
   pescado: <Fish className="size-4" aria-label="Pescado" />,
-  frutos_secos: <Nut className="size-4" aria-label="Frutos secos" />,
+  cacahuete: <Nut className="size-4" aria-label="Cacahuete" />,
+  soja: <Sprout className="size-4" aria-label="Soja" />,
+  lacteos: <Milk className="size-4" aria-label="Lácteos" />,
+  frutos_secos: <Nut className="size-4" aria-label="Frutos de cáscara" />,
+  apio: <Leaf className="size-4" aria-label="Apio" />,
+  mostaza: <Droplets className="size-4" aria-label="Mostaza" />,
+  sesamo: <CircleDot className="size-4" aria-label="Sésamo" />,
+  sulfitos: <FlaskConical className="size-4" aria-label="Sulfitos" />,
+  altramuces: <Bean className="size-4" aria-label="Altramuces" />,
+  moluscos: <Shell className="size-4" aria-label="Moluscos" />,
 };
 
 const allergenLabels: Record<Allergen, string> = {
   gluten: "gluten",
-  lacteos: "lácteos",
+  crustaceos: "crustáceos",
   huevo: "huevo",
   pescado: "pescado",
-  frutos_secos: "frutos secos",
+  cacahuete: "cacahuete",
+  soja: "soja",
+  lacteos: "lácteos",
+  frutos_secos: "frutos de cáscara",
+  apio: "apio",
+  mostaza: "mostaza",
+  sesamo: "sésamo",
+  sulfitos: "sulfitos",
+  altramuces: "altramuces",
+  moluscos: "moluscos",
 };
+
+// Precio en formato español: coma decimal (4,00 €).
+function formatPrice(price: number): string {
+  return price.toLocaleString("es-ES", {
+    style: "currency",
+    currency: "EUR",
+  });
+}
 
 function AllergenBadge({ allergen }: { allergen: Allergen }) {
   const [open, setOpen] = useState(false);
@@ -100,7 +135,7 @@ function MenuItemCard({ item }: { item: MenuItem }) {
             </div>
             <div className="shrink-0 rounded-2xl bg-[#FFF1E5] px-3.5 py-1.5 text-[#AF4A24]">
               <span className="whitespace-nowrap text-lg font-black tracking-tight">
-                {item.price.toFixed(2)} €
+                {formatPrice(item.price)}
               </span>
             </div>
           </div>
@@ -155,7 +190,7 @@ function MenuItemCard({ item }: { item: MenuItem }) {
                 </Button>
                 <div className="rounded-2xl bg-black/25 px-3.5 py-1.5 backdrop-blur-md">
                   <span className="whitespace-nowrap text-lg font-black tracking-tight text-white">
-                    {item.price.toFixed(2)} €
+                    {formatPrice(item.price)}
                   </span>
                 </div>
               </div>

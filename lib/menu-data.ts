@@ -1,9 +1,21 @@
+// Los 14 alérgenos de declaración obligatoria en la UE.
+// BORRADOR: la asignación por plato está pendiente de validar con cocina
+// y con las fichas de proveedor antes de publicarla como definitiva.
 export type Allergen =
   | "gluten"
-  | "lacteos"
+  | "crustaceos"
   | "huevo"
   | "pescado"
-  | "frutos_secos";
+  | "cacahuete"
+  | "soja"
+  | "lacteos"
+  | "frutos_secos"
+  | "apio"
+  | "mostaza"
+  | "sesamo"
+  | "sulfitos"
+  | "altramuces"
+  | "moluscos";
 
 export interface MenuItem {
   name: string;
@@ -28,7 +40,7 @@ export const menuData: MenuCategory[] = [
       "Todos los desayunos irán acompañados de café Illy o infusión [No están incluidos los cafés especiales]. Cola Cao o Nesquik +0,5€",
       "Disponible leche entera, soja o sin lactosa.",
       "Todos los desayunos estarán acompañados de una brocheta de frutas de temporada y nueces.",
-      "Todos los desayunos estarán acompañados de zumo de naranja natural o yogurth bebible.",
+      "Todos los desayunos estarán acompañados de zumo de naranja natural o yogur bebible.",
       "Hazlo grande +1,50€.",
       "Añade aguacate en cualquier desayuno +2,00€.",
       "Pan integral o sin gluten suplemento +1€.",
@@ -38,8 +50,9 @@ export const menuData: MenuCategory[] = [
       {
         name: "1. Andaluz",
         description: "Tosta de tomate y AOVE.",
-        price: 3.5,
+        price: 4.0,
         allergens: ["gluten"],
+        alterEgo: "Aguacate +2,00€",
       },
       {
         name: "2. Ibérico",
@@ -47,23 +60,24 @@ export const menuData: MenuCategory[] = [
         price: 5.0,
         allergens: ["gluten"],
         photo_url: "/desayunos/2.jpg",
+        alterEgo: "Jamón de bellota +2,00€ · Añade huevo frito +1,00€",
       },
       {
         name: "3. Español",
         description: "Pincho de tortilla.",
-        price: 3.5,
+        price: 4.0,
         allergens: ["huevo"],
+        alterEgo: "Pan con tomate y AOVE +1,00€",
       },
       {
         name: "4. Light",
-        description: "Tosta de pavo, Philadelphia y aguacate.",
+        description: "Tosta de pavo, queso crema y aguacate.",
         price: 5.0,
         allergens: ["gluten", "lacteos"],
       },
       {
         name: "5. Esquimal",
-        description:
-          "Tosta de salmón ahumado, queso crema, guacamole y rúcula.",
+        description: "Tosta de salmón ahumado, queso crema, guacamole y rúcula con aceite de albahaca.",
         price: 6.0,
         allergens: ["gluten", "lacteos", "pescado"],
       },
@@ -74,65 +88,71 @@ export const menuData: MenuCategory[] = [
         price: 7.0,
         allergens: ["huevo", "lacteos"],
         photo_url: "/desayunos/6.jpg",
+        alterEgo: "Jamón de bellota +2,00€",
       },
       {
         name: "7. Nómada",
         description:
           "Bagel de pan relleno de queso crema, bacon de pavo, rúcula y tomate seco.",
         price: 7.0,
-        allergens: ["gluten", "lacteos"],
+        allergens: ["gluten", "lacteos", "sulfitos"],
+        alterEgo: "Huevo frito +1,00€",
       },
       {
         name: "8. Wayúu",
-        description:
-          "Huevos revueltos con aguacate a la plancha, tosta brioche, queso fresco y bacon de pavo.",
+        description: "Huevos revueltos con aguacate a la plancha, pan brioche, queso fresco y bacon de pavo.",
         price: 7.0,
         allergens: ["huevo", "gluten", "lacteos"],
+        alterEgo: "Jamón de bellota +2,00€",
       },
       {
         name: "9. Nukak",
         description: "Bowl de macedonia de frutas de temporada con menta.",
         price: 5.5,
-        allergens: ["gluten"],
+        allergens: [],
         photo_url: "/desayunos/9.jpg",
       },
       {
         name: "10. Dulce",
         description: "Tosta de mantequilla y mermelada.",
-        price: 3.5,
+        price: 4.0,
         allergens: ["gluten", "lacteos"],
+        alterEgo: "Extra mermelada o mantequilla +0,50€",
       },
       {
         name: "11. Parisino",
         description: "Croissant a la plancha con mantequilla y mermelada.",
-        price: 3.5,
+        price: 4.0,
         allergens: ["gluten", "lacteos", "huevo"],
+        alterEgo: "Nutella, dulce de leche o crema de Kit Kat +1,00€",
       },
       {
         name: "12. Nutella",
-        description: "Tosta dulce de Nutella con fresas y nueces.",
+        description: "Tosta dulce de Nutella con fresas y plátano.",
         price: 3.8,
-        allergens: ["gluten", "lacteos", "frutos_secos"],
+        allergens: ["gluten", "lacteos", "soja"],
       },
       {
         name: "13. Zíngaro",
-        description: "Tosta francesa con miel de flores, frutos rojos y fruta.",
-        price: 5.5,
-        allergens: ["gluten", "lacteos", "huevo"],
+        description: "Tostada francesa con miel de flores, frutos rojos y azúcar glass.",
+        price: 6.0,
+        allergens: ["gluten", "lacteos", "huevo", "frutos_secos", "soja"],
         photo_url: "/desayunos/13.jpg",
+        alterEgo: "Nutella y plátano +1,00€ · Pistacho, fresa y plátano +2,00€",
       },
       {
         name: "14. Makú",
         description: "Crepe de dulce de leche, frutos rojos y azúcar glass.",
-        price: 5.5,
-        allergens: ["gluten", "lacteos", "huevo"],
+        price: 6.0,
+        allergens: ["gluten", "lacteos", "huevo", "soja"],
         photo_url: "/desayunos/14.jpg",
+        alterEgo: "Nutella o crema de Kit Kat +1,00€",
       },
       {
         name: "15. Hadza",
         description:
           "Smoothie bowl con plátano, coco, mango, Corn Flakes y semillas de chía.",
-        price: 5.5,
+        price: 6.0,
         allergens: ["gluten"],
         photo_url: "/desayunos/15.jpg",
       },
@@ -140,20 +160,19 @@ export const menuData: MenuCategory[] = [
         name: "16. Awá",
         description:
           "Kéfir con muesli, yogur, avena, cereales de chocolate negro, nueces, coco y miel.",
-        price: 5.5,
-        allergens: ["lacteos", "gluten", "frutos_secos"],
+        price: 6.0,
+        allergens: ["lacteos", "gluten", "frutos_secos", "soja"],
       },
       {
         name: "17. Par",
-        description:
-          "Porridge de frutos rojos, plátano, avena, canela, miel y chocolate negro rallado y frutos secos.",
-        price: 6.0,
+        description: "Porridge de frutos rojos, plátano, avena, canela, miel, chocolate negro rallado y frutos secos. Combínalo con leche entera, soja o sin lactosa.",
+        price: 6.5,
         allergens: ["gluten", "frutos_secos"],
       },
       {
         name: "18. Kochi",
         description: "Tostada de guacamole, atún en AOVE y fresas.",
-        price: 5.5,
+        price: 6.0,
         allergens: ["gluten", "pescado"],
         photo_url: "/desayunos/18.jpg",
       },
@@ -162,19 +181,20 @@ export const menuData: MenuCategory[] = [
         description:
           "Emparedado de jamón braseado, queso cheddar, bacon, huevo cocido y mahonesa.",
         price: 7.0,
-        allergens: ["gluten", "lacteos", "huevo"],
+        allergens: ["gluten", "lacteos", "huevo", "mostaza"],
+        alterEgo: "Jamón ibérico +2,00€",
       },
       {
         name: "20. Tila",
-        description: "Creppes de crema de cacahuete, plátano, coco y miel.",
-        price: 5.5,
-        allergens: ["gluten", "lacteos", "huevo", "frutos_secos"],
+        description: "Crepes de crema de cacahuete, plátano, coco y miel.",
+        price: 6.0,
+        allergens: ["gluten", "lacteos", "huevo", "cacahuete", "soja"],
       },
       {
         name: "21. UMI",
-        description: "Tostada de hummus, huevo revuelto y pico de gallo",
+        description: "Tostada de hummus, huevo revuelto y pico de gallo.",
         price: 7.0,
-        allergens: ["gluten", "huevo"],
+        allergens: ["gluten", "huevo", "sesamo"],
       },
       {
         name: "22. KANDA",
@@ -185,29 +205,25 @@ export const menuData: MenuCategory[] = [
       },
       {
         name: "23. BEDUINO",
-        description:
-          "Bagel con queso crema tomate seco pollo asado y rúcula y huevo.",
+        description: "Bagel con queso crema, tomate seco, pollo asado, rúcula y huevo.",
         price: 8.0,
-        allergens: ["gluten", "lacteos", "huevo"],
+        allergens: ["gluten", "lacteos", "huevo", "sulfitos"],
       },
       {
         name: "24. KODA",
-        description:
-          "Pancakes huevos fritos y bacon crujiente con salsa de arce",
+        description: "Pancakes, huevos fritos y bacon crujiente con salsa de arce.",
         price: 8.0,
         allergens: ["gluten", "lacteos", "huevo"],
       },
       {
         name: "25. GOLI",
-        description:
-          "Gofre belga con jamón ibérico queso gouda derretido y huevo frito",
+        description: "Gofre belga con jamón ibérico, queso gouda derretido y huevo frito.",
         price: 8.0,
         allergens: ["gluten", "lacteos", "huevo"],
       },
       {
         name: "26. GUANCHE",
-        description:
-          "Tostada de bacon crunchy, huevo revuelto y queso gouda fundido",
+        description: "Tostada de bacon crunchy, huevo revuelto y queso gouda fundido.",
         price: 8.0,
         allergens: ["gluten", "huevo", "lacteos"],
       },
@@ -218,22 +234,22 @@ export const menuData: MenuCategory[] = [
     items: [
       {
         name: "Tabla de jamón bellota",
-        description: "Tomate rayado y pan tostado",
+        description: "Tomate rallado y pan tostado",
         price: 15.0,
         allergens: ["gluten"],
         photo_url: "/vermu/jamon.jpg",
       },
       {
-        name: "Surtido humus",
+        name: "Surtido de hummus",
         description: "Crudités y verduras deshidratadas",
         price: 9.0,
-        allergens: ["gluten"],
+        allergens: ["sesamo", "apio"],
       },
       {
         name: "Gilda de boquerón",
         description: "Clásica gilda con boquerón",
         price: 2.0,
-        allergens: ["pescado"],
+        allergens: ["pescado", "sulfitos"],
         photo_url: "/vermu/gilda.jpg",
       },
       {
@@ -275,15 +291,15 @@ export const menuData: MenuCategory[] = [
       {
         name: "Espresso Martini",
         description:
-          "“Al expresso agitado y frío, muy frío”. Café, Kahlúa, Smirnoff y vainilla.",
+          "“El espresso agitado y frío, muy frío”. Café, Kahlúa, Smirnoff y vainilla.",
         price: 6.5,
-        allergens: [],
+        allergens: ["lacteos"],
         alterEgo: "Flat White Martini con Baileys 6,50€",
       },
       {
         name: "Bramble",
         description:
-          "“El cocktail al más puro estilo -British-”. Hendriks Gin, licor de frambuesa, limón y confitura de frutos rojos.",
+          "“El cocktail al más puro estilo -British-”. Hendrick's Gin, licor de frambuesa, limón y confitura de frutos rojos.",
         price: 6.5,
         allergens: [],
       },
@@ -326,42 +342,42 @@ export const menuData: MenuCategory[] = [
         description:
           "Leche, azúcar, helado de Oreo, nata y sirope de chocolate.",
         price: 6.0,
-        allergens: ["lacteos", "gluten"],
+        allergens: ["lacteos", "gluten", "soja"],
       },
       {
         name: "Kit kat",
         description:
           "Leche, azúcar, helado de Kit Kat, nata y sirope de chocolate.",
         price: 6.0,
-        allergens: ["lacteos", "gluten"],
+        allergens: ["lacteos", "gluten", "soja", "frutos_secos"],
       },
       {
         name: "Fresa",
         description:
           "Leche, azúcar, helado de Fresa, nata y sirope de mermelada de fresa.",
         price: 6.0,
-        allergens: ["lacteos"],
+        allergens: ["lacteos", "soja"],
       },
       {
         name: "Chocolate",
         description:
           "Leche, azúcar, helado de Chocolate Belga, nata y sirope de chocolate.",
         price: 6.0,
-        allergens: ["lacteos"],
+        allergens: ["lacteos", "soja", "frutos_secos"],
       },
       {
         name: "Vainilla",
         description:
           "Leche, azúcar, helado de Vainilla de Madagascar, nata y sirope de galleta Lotus.",
         price: 6.0,
-        allergens: ["lacteos", "gluten"],
+        allergens: ["lacteos", "gluten", "soja"],
       },
       {
         name: "Dulce de leche",
         description:
           "Leche, azúcar, helado de Nata, dulce de leche y nata montada.",
         price: 6.0,
-        allergens: ["lacteos"],
+        allergens: ["lacteos", "soja"],
       },
     ],
   },
@@ -373,41 +389,41 @@ export const menuData: MenuCategory[] = [
         description:
           "Helado de Oreo, nata, toppings de Oreo y sirope de chocolate.",
         price: 6.0,
-        allergens: ["lacteos", "gluten"],
+        allergens: ["lacteos", "gluten", "soja"],
       },
       {
         name: "Kit kat",
         description:
           "Helado de Kit Kat, nata, toppings de Kit Kat y sirope de chocolate.",
         price: 6.0,
-        allergens: ["lacteos", "gluten"],
+        allergens: ["lacteos", "gluten", "soja", "frutos_secos"],
       },
       {
         name: "Fresa",
         description: "Helado de Fresa, nata y sirope de mermelada de fresa.",
         price: 6.0,
-        allergens: ["lacteos"],
+        allergens: ["lacteos", "soja"],
       },
       {
         name: "Chocolate",
         description:
           "Helado de Chocolate Belga, nata, toppings de chocolate Simón Coll y sirope de chocolate.",
         price: 6.0,
-        allergens: ["lacteos"],
+        allergens: ["lacteos", "soja", "frutos_secos"],
       },
       {
         name: "Vainilla",
         description:
           "Helado de Vainilla de Madagascar, nata, toppings de galleta Lotus y sirope de caramelo.",
         price: 6.0,
-        allergens: ["lacteos", "gluten"],
+        allergens: ["lacteos", "gluten", "soja"],
       },
       {
         name: "Dulce de leche",
         description:
           "Helado de Dulce de Leche, nata, un toque de canela, toppings de Galleta Lotus y sirope de dulce de leche.",
         price: 6.0,
-        allergens: ["lacteos", "gluten"],
+        allergens: ["lacteos", "gluten", "soja"],
       },
     ],
   },
@@ -415,7 +431,7 @@ export const menuData: MenuCategory[] = [
     category: "Cafés",
     items: [
       {
-        name: "Capuccino",
+        name: "Cappuccino",
         description: "Café Illy, leche, espuma y cacao",
         price: 3.5,
         allergens: ["lacteos"],

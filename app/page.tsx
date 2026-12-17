@@ -100,7 +100,9 @@ export default function Home() {
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="size-5 text-[#ef9951]" />
-                <p>983 624 716</p>
+                <a href="tel:+34983624716" className="hover:underline">
+                  983 624 716
+                </a>
               </li>
               <li className="flex items-center gap-3">
                 <InstagramIcon className="size-5 text-[#ef9951]" />

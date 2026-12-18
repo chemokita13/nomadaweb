@@ -74,33 +74,16 @@ function formatPrice(price: number): string {
 }
 
 function AllergenBadge({ allergen }: { allergen: Allergen }) {
-  const [open, setOpen] = useState(false);
-
   return (
-    <div className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="flex size-8 items-center justify-center rounded-full bg-[#FDF7ED] text-[#C8734D] ring-1 ring-[#F0D5C0] transition-colors hover:bg-[#F0D5C0]/50"
-        aria-label={`Contiene ${allergenLabels[allergen]}`}
-      >
+    <span
+      className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#FDF7ED] py-1 pl-1.5 pr-2.5 text-[11px] font-semibold capitalize leading-none text-[#AF4A24] ring-1 ring-[#F0D5C0]"
+      title={`Contiene ${allergenLabels[allergen]}`}
+    >
+      <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-white/70 text-[#C8734D]">
         {allergenIcons[allergen]}
-      </button>
-      {open && (
-        <>
-          {/* Overlay invisible para cerrar al tocar fuera */}
-          <div
-            className="fixed inset-0 z-40"
-            onClick={() => setOpen(false)}
-          />
-          <div className="absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-[#E6B999]/40 bg-[#2C1A12] px-3 py-1.5 text-xs font-semibold text-white shadow-lg">
-            Contiene {allergenLabels[allergen]}
-            {/* Flechita */}
-            <div className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-[#2C1A12]" />
-          </div>
-        </>
-      )}
-    </div>
+      </span>
+      <span className="truncate">{allergenLabels[allergen]}</span>
+    </span>
   );
 }
 
@@ -115,34 +98,32 @@ function MenuItemCard({ item }: { item: MenuItem }) {
         }`}
       >
         {/* Front */}
-        <Card className={`flex flex-col overflow-hidden rounded-3xl border border-[#F0D5C0]/50 bg-white p-6 shadow-sm transition-all hover:shadow-md [backface-visibility:hidden] ${isFlipped ? "absolute inset-0" : "relative h-full"}`}>
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h3 className="font-heading text-xl font-bold leading-tight text-[#4A2B1D]">
-                {item.name}
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#8B6453]">
-                {item.description}
-              </p>
-              {item.alterEgo && (
-                <div className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-[#E6B999]/40 bg-[#FDF7ED] px-2.5 py-1 text-xs font-semibold text-[#AF4A24]">
-                  <span className="font-bold uppercase tracking-wider text-[#C8734D]">
-                    Alter Ego:
-                  </span>
-                  <span>{item.alterEgo}</span>
-                </div>
-              )}
-            </div>
-            <div className="shrink-0 rounded-2xl bg-[#FFF1E5] px-3.5 py-1.5 text-[#AF4A24]">
-              <span className="whitespace-nowrap text-lg font-black tracking-tight">
+        <Card className={`flex flex-col overflow-hidden rounded-3xl border border-[#F0D5C0]/50 bg-white p-5 shadow-sm transition-all hover:shadow-md [backface-visibility:hidden] ${isFlipped ? "absolute inset-0" : "relative h-full"}`}>
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="min-w-0 font-heading text-xl font-bold leading-tight text-[#4A2B1D]">
+              {item.name}
+            </h3>
+            <div className="shrink-0 rounded-2xl bg-[#FFF1E5] px-3 py-1 text-[#AF4A24]">
+              <span className="whitespace-nowrap text-base font-black tracking-tight">
                 {formatPrice(item.price)}
               </span>
             </div>
           </div>
+          <p className="mt-2 text-sm leading-relaxed text-[#8B6453]">
+            {item.description}
+          </p>
+          {item.alterEgo && (
+            <div className="mt-3 flex items-baseline gap-2 rounded-xl border border-[#E6B999]/40 bg-[#FDF7ED] px-3 py-2 text-[13px] font-semibold leading-snug text-[#AF4A24]">
+              <span className="shrink-0 whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-[#C8734D]">
+                Alter Ego
+              </span>
+              <span className="min-w-0">{item.alterEgo}</span>
+            </div>
+          )}
 
-          <div className="mt-auto flex items-end justify-between gap-4 pt-5">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-4">
             {item.allergens.length > 0 ? (
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                 {item.allergens.map((allergen) => (
                   <AllergenBadge key={allergen} allergen={allergen} />
                 ))}
@@ -244,7 +225,7 @@ function MenuSection({ category }: { category: MenuCategory }) {
         )}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         {category.items.map((item) => (
           <MenuItemCard key={item.name} item={item} />
         ))}

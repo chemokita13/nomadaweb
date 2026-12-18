@@ -161,9 +161,14 @@ function MenuItemCard({ item }: { item: MenuItem }) {
               <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#C8734D]">
                 Alter Ego
               </span>
-              <span className="mt-0.5 block text-[13px] font-semibold leading-snug text-[#AF4A24]">
-                {item.alterEgo}
-              </span>
+              {item.alterEgo.split("·").map((option) => (
+                <span
+                  key={option.trim()}
+                  className="mt-0.5 block text-[13px] font-semibold leading-snug text-[#AF4A24]"
+                >
+                  {option.trim()}
+                </span>
+              ))}
             </div>
           )}
 

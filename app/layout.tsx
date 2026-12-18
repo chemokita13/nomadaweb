@@ -31,7 +31,15 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} antialiased`}
     >
       {/* Añadimos font-sans para que Tailwind aplique la tipografía Geist */}
-      <body className="min-h-screen flex flex-col font-sans">{children}</body>
+      <body className="min-h-screen flex flex-col font-sans">
+        {children}
+        <p className="bg-[#321c14] px-4 pb-5 pt-1 text-center text-xs text-[#fff1dc]/60">
+          Web creada por José María Pahino ·{" "}
+          <a href="mailto:hola@jmpahino.dev" className="hover:underline">
+            hola@jmpahino.dev
+          </a>
+        </p>
+      </body>
     </html>
   );
 }

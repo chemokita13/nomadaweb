@@ -1,14 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import {
   ArrowLeft,
+  Bean,
+  CircleDot,
+  Droplets,
   Egg,
   Fish,
+  FlaskConical,
   Info,
+  Leaf,
   Milk,
   Nut,
+  Shell,
+  Shrimp,
+  Sprout,
   Wheat,
   ImageIcon,
 } from "lucide-react";
@@ -22,50 +31,103 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
+// BORRADOR de alérgenos: pendiente de validar con cocina (ver lib/menu-data.ts).
 const allergenIcons: Record<Allergen, React.ReactNode> = {
   gluten: <Wheat className="size-4" aria-label="Gluten" />,
-  lacteos: <Milk className="size-4" aria-label="Lácteos" />,
+  crustaceos: <Shrimp className="size-4" aria-label="Crustáceos" />,
   huevo: <Egg className="size-4" aria-label="Huevo" />,
   pescado: <Fish className="size-4" aria-label="Pescado" />,
-  frutos_secos: <Nut className="size-4" aria-label="Frutos secos" />,
+  cacahuete: <Nut className="size-4" aria-label="Cacahuete" />,
+  soja: <Sprout className="size-4" aria-label="Soja" />,
+  lacteos: <Milk className="size-4" aria-label="Lácteos" />,
+  frutos_secos: <Nut className="size-4" aria-label="Frutos de cáscara" />,
+  apio: <Leaf className="size-4" aria-label="Apio" />,
+  mostaza: <Droplets className="size-4" aria-label="Mostaza" />,
+  sesamo: <CircleDot className="size-4" aria-label="Sésamo" />,
+  sulfitos: <FlaskConical className="size-4" aria-label="Sulfitos" />,
+  altramuces: <Bean className="size-4" aria-label="Altramuces" />,
+  moluscos: <Shell className="size-4" aria-label="Moluscos" />,
 };
 
 const allergenLabels: Record<Allergen, string> = {
   gluten: "gluten",
-  lacteos: "lácteos",
+  crustaceos: "crustáceos",
   huevo: "huevo",
   pescado: "pescado",
-  frutos_secos: "frutos secos",
+  cacahuete: "cacahuete",
+  soja: "soja",
+  lacteos: "lácteos",
+  frutos_secos: "frutos de cáscara",
+  apio: "apio",
+  mostaza: "mostaza",
+  sesamo: "sésamo",
+  sulfitos: "sulfitos",
+  altramuces: "altramuces",
+  moluscos: "moluscos",
 };
 
+// Precio en formato español: coma decimal (4,00 €).
+function formatPrice(price: number): string {
+  return price.toLocaleString("es-ES", {
+    style: "currency",
+    currency: "EUR",
+  });
+}
+
 function AllergenBadge({ allergen }: { allergen: Allergen }) {
-  const [open, setOpen] = useState(false);
+  const [tooltip, setTooltip] = useState<{ x: number; y: number } | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!tooltip) return;
+    const close = () => setTooltip(null);
+    window.addEventListener("scroll", close, { passive: true });
+    window.addEventListener("resize", close);
+    return () => {
+      window.removeEventListener("scroll", close);
+      window.removeEventListener("resize", close);
+    };
+  }, [tooltip]);
+
+  const toggle = () => {
+    if (tooltip) {
+      setTooltip(null);
+      return;
+    }
+    const rect = buttonRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    // Centrado sobre el icono, pero siempre dentro del viewport.
+    const x = Math.min(
+      Math.max(rect.left + rect.width / 2, 76),
+      window.innerWidth - 76,
+    );
+    setTooltip({ x, y: rect.top });
+  };
 
   return (
-    <div className="relative">
+    <>
       <button
+        ref={buttonRef}
         type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="flex size-8 items-center justify-center rounded-full bg-[#FDF7ED] text-[#C8734D] ring-1 ring-[#F0D5C0] transition-colors hover:bg-[#F0D5C0]/50"
+        onClick={toggle}
         aria-label={`Contiene ${allergenLabels[allergen]}`}
+        aria-expanded={tooltip !== null}
+        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#FDF7ED] text-[#C8734D] ring-1 ring-[#F0D5C0] transition-colors hover:bg-[#FFF1E5]"
       >
         {allergenIcons[allergen]}
       </button>
-      {open && (
-        <>
-          {/* Overlay invisible para cerrar al tocar fuera */}
-          <div
-            className="fixed inset-0 z-40"
-            onClick={() => setOpen(false)}
-          />
-          <div className="absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-[#E6B999]/40 bg-[#2C1A12] px-3 py-1.5 text-xs font-semibold text-white shadow-lg">
+      {tooltip &&
+        createPortal(
+          <span
+            role="tooltip"
+            className="pointer-events-none fixed z-[100] -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full bg-[#2C1A12] px-3 py-1.5 text-xs font-semibold text-white shadow-lg"
+            style={{ left: tooltip.x, top: tooltip.y - 8 }}
+          >
             Contiene {allergenLabels[allergen]}
-            {/* Flechita */}
-            <div className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-[#2C1A12]" />
-          </div>
-        </>
-      )}
-    </div>
+          </span>,
+          document.body,
+        )}
+    </>
   );
 }
 
@@ -80,34 +142,39 @@ function MenuItemCard({ item }: { item: MenuItem }) {
         }`}
       >
         {/* Front */}
-        <Card className={`flex flex-col overflow-hidden rounded-3xl border border-[#F0D5C0]/50 bg-white p-6 shadow-sm transition-all hover:shadow-md [backface-visibility:hidden] ${isFlipped ? "absolute inset-0" : "relative h-full"}`}>
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h3 className="font-heading text-xl font-bold leading-tight text-[#4A2B1D]">
-                {item.name}
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#8B6453]">
-                {item.description}
-              </p>
-              {item.alterEgo && (
-                <div className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-[#E6B999]/40 bg-[#FDF7ED] px-2.5 py-1 text-xs font-semibold text-[#AF4A24]">
-                  <span className="font-bold uppercase tracking-wider text-[#C8734D]">
-                    Alter Ego:
-                  </span>
-                  <span>{item.alterEgo}</span>
-                </div>
-              )}
-            </div>
-            <div className="shrink-0 rounded-2xl bg-[#FFF1E5] px-3.5 py-1.5 text-[#AF4A24]">
-              <span className="whitespace-nowrap text-lg font-black tracking-tight">
-                {item.price.toFixed(2)} €
+        <Card className={`flex flex-col overflow-hidden rounded-3xl border border-[#F0D5C0]/50 bg-white p-5 shadow-sm transition-all hover:shadow-md [backface-visibility:hidden] ${isFlipped ? "absolute inset-0" : "relative h-full"}`}>
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="min-w-0 font-heading text-xl font-bold leading-tight text-[#4A2B1D]">
+              {item.name}
+            </h3>
+            <div className="shrink-0 rounded-2xl bg-[#FFF1E5] px-3 py-1 text-[#AF4A24]">
+              <span className="whitespace-nowrap text-base font-black tracking-tight">
+                {formatPrice(item.price)}
               </span>
             </div>
           </div>
+          <p className="mt-2 text-sm leading-relaxed text-[#8B6453]">
+            {item.description}
+          </p>
+          {item.alterEgo && (
+            <div className="mt-3 border-l-2 border-[#E6B999] pl-3">
+              <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#C8734D]">
+                Alter Ego
+              </span>
+              {item.alterEgo.split("·").map((option) => (
+                <span
+                  key={option.trim()}
+                  className="mt-0.5 block text-[13px] font-semibold leading-snug text-[#AF4A24]"
+                >
+                  {option.trim()}
+                </span>
+              ))}
+            </div>
+          )}
 
-          <div className="mt-auto flex items-end justify-between gap-4 pt-5">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-4">
             {item.allergens.length > 0 ? (
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 {item.allergens.map((allergen) => (
                   <AllergenBadge key={allergen} allergen={allergen} />
                 ))}
@@ -155,7 +222,7 @@ function MenuItemCard({ item }: { item: MenuItem }) {
                 </Button>
                 <div className="rounded-2xl bg-black/25 px-3.5 py-1.5 backdrop-blur-md">
                   <span className="whitespace-nowrap text-lg font-black tracking-tight text-white">
-                    {item.price.toFixed(2)} €
+                    {formatPrice(item.price)}
                   </span>
                 </div>
               </div>
@@ -209,7 +276,7 @@ function MenuSection({ category }: { category: MenuCategory }) {
         )}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         {category.items.map((item) => (
           <MenuItemCard key={item.name} item={item} />
         ))}

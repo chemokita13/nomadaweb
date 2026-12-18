@@ -36,7 +36,7 @@ export default function Home() {
           </p>
           <div className="relative mb-8 h-20 w-72 md:h-24 md:w-80">
             <Image
-              src="/letras.png"
+              src="/letras.svg"
               alt="Nómada Café & Copas"
               fill
               className="object-contain"

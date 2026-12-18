@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import {
@@ -74,24 +81,36 @@ function formatPrice(price: number): string {
   });
 }
 
+
+// Un solo banner de alérgeno abierto en toda la página: el estado vive en
+// MenuBrowser y cada icono se identifica con useId. Al abrir uno, cualquier
+// otro abierto se cierra, esté en la tarjeta que esté.
+const AllergenTooltipContext = createContext<{
+  openId: string | null;
+  setOpenId: (id: string | null) => void;
+}>({ openId: null, setOpenId: () => {} });
+
 function AllergenBadge({ allergen }: { allergen: Allergen }) {
   const [tooltip, setTooltip] = useState<{ x: number; y: number } | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const badgeId = useId();
+  const { openId, setOpenId } = useContext(AllergenTooltipContext);
+  const isOpen = openId === badgeId && tooltip !== null;
 
   useEffect(() => {
-    if (!tooltip) return;
-    const close = () => setTooltip(null);
+    if (!isOpen) return;
+    const close = () => setOpenId(null);
     window.addEventListener("scroll", close, { passive: true });
     window.addEventListener("resize", close);
     return () => {
       window.removeEventListener("scroll", close);
       window.removeEventListener("resize", close);
     };
-  }, [tooltip]);
+  }, [isOpen, setOpenId]);
 
   const toggle = () => {
-    if (tooltip) {
-      setTooltip(null);
+    if (isOpen) {
+      setOpenId(null);
       return;
     }
     const rect = buttonRef.current?.getBoundingClientRect();
@@ -102,6 +121,7 @@ function AllergenBadge({ allergen }: { allergen: Allergen }) {
       window.innerWidth - 76,
     );
     setTooltip({ x, y: rect.top });
+    setOpenId(badgeId);
   };
 
   return (
@@ -111,12 +131,12 @@ function AllergenBadge({ allergen }: { allergen: Allergen }) {
         type="button"
         onClick={toggle}
         aria-label={`Contiene ${allergenLabels[allergen]}`}
-        aria-expanded={tooltip !== null}
+        aria-expanded={isOpen}
         className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#FDF7ED] text-[#C8734D] ring-1 ring-[#F0D5C0] transition-colors hover:bg-[#FFF1E5]"
       >
         {allergenIcons[allergen]}
       </button>
-      {tooltip &&
+      {isOpen && tooltip &&
         createPortal(
           <span
             role="tooltip"
@@ -287,6 +307,7 @@ function MenuSection({ category }: { category: MenuCategory }) {
 
 export function MenuBrowser() {
   const [selectedCategory, setSelectedCategory] = useState("Todas");
+  const [openAllergenId, setOpenAllergenId] = useState<string | null>(null);
 
   const visibleCategories =
     selectedCategory === "Todas"
@@ -294,6 +315,9 @@ export function MenuBrowser() {
       : menuData.filter(({ category }) => category === selectedCategory);
 
   return (
+    <AllergenTooltipContext.Provider
+      value={{ openId: openAllergenId, setOpenId: setOpenAllergenId }}
+    >
     <div className="min-h-screen bg-[#FAFAF8] pb-16 text-[#4A2B1D]">
       <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-[#E6B999]/30 bg-[#FAFAF8] px-5 shadow-sm">
         <Link href="/" aria-label="Volver al inicio">
@@ -382,5 +406,6 @@ export function MenuBrowser() {
         </div>
       </main>
     </div>
+    </AllergenTooltipContext.Provider>
   );
 }

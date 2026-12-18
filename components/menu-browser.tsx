@@ -325,7 +325,7 @@ export function MenuBrowser() {
         <div className="space-y-5 pb-8 pt-10 text-center">
           <div className="relative mx-auto h-16 w-60">
             <Image
-              src="/letras.png"
+              src="/letras.svg"
               alt="El Nómada Café & Copas"
               fill
               className="object-contain"

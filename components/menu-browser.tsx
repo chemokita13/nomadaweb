@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import {
   ArrowLeft,
@@ -74,16 +75,59 @@ function formatPrice(price: number): string {
 }
 
 function AllergenBadge({ allergen }: { allergen: Allergen }) {
+  const [tooltip, setTooltip] = useState<{ x: number; y: number } | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!tooltip) return;
+    const close = () => setTooltip(null);
+    window.addEventListener("scroll", close, { passive: true });
+    window.addEventListener("resize", close);
+    return () => {
+      window.removeEventListener("scroll", close);
+      window.removeEventListener("resize", close);
+    };
+  }, [tooltip]);
+
+  const toggle = () => {
+    if (tooltip) {
+      setTooltip(null);
+      return;
+    }
+    const rect = buttonRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    // Centrado sobre el icono, pero siempre dentro del viewport.
+    const x = Math.min(
+      Math.max(rect.left + rect.width / 2, 76),
+      window.innerWidth - 76,
+    );
+    setTooltip({ x, y: rect.top });
+  };
+
   return (
-    <span
-      className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#FDF7ED] py-1 pl-1.5 pr-2.5 text-[11px] font-semibold capitalize leading-none text-[#AF4A24] ring-1 ring-[#F0D5C0]"
-      title={`Contiene ${allergenLabels[allergen]}`}
-    >
-      <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-white/70 text-[#C8734D]">
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={toggle}
+        aria-label={`Contiene ${allergenLabels[allergen]}`}
+        aria-expanded={tooltip !== null}
+        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#FDF7ED] text-[#C8734D] ring-1 ring-[#F0D5C0] transition-colors hover:bg-[#FFF1E5]"
+      >
         {allergenIcons[allergen]}
-      </span>
-      <span className="truncate">{allergenLabels[allergen]}</span>
-    </span>
+      </button>
+      {tooltip &&
+        createPortal(
+          <span
+            role="tooltip"
+            className="pointer-events-none fixed z-[100] -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full bg-[#2C1A12] px-3 py-1.5 text-xs font-semibold text-white shadow-lg"
+            style={{ left: tooltip.x, top: tooltip.y - 8 }}
+          >
+            Contiene {allergenLabels[allergen]}
+          </span>,
+          document.body,
+        )}
+    </>
   );
 }
 
@@ -113,17 +157,19 @@ function MenuItemCard({ item }: { item: MenuItem }) {
             {item.description}
           </p>
           {item.alterEgo && (
-            <div className="mt-3 flex items-baseline gap-2 rounded-xl border border-[#E6B999]/40 bg-[#FDF7ED] px-3 py-2 text-[13px] font-semibold leading-snug text-[#AF4A24]">
-              <span className="shrink-0 whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-[#C8734D]">
+            <div className="mt-3 border-l-2 border-[#E6B999] pl-3">
+              <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#C8734D]">
                 Alter Ego
               </span>
-              <span className="min-w-0">{item.alterEgo}</span>
+              <span className="mt-0.5 block text-[13px] font-semibold leading-snug text-[#AF4A24]">
+                {item.alterEgo}
+              </span>
             </div>
           )}
 
           <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-4">
             {item.allergens.length > 0 ? (
-              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 {item.allergens.map((allergen) => (
                   <AllergenBadge key={allergen} allergen={allergen} />
                 ))}
